@@ -22,7 +22,8 @@ standAgeFromEvents(
 none.}
 
 \item{lastType}{type of that disturbance: \code{"fire"} or \code{"harvest"}, or the codes of \code{\link[=prepInputsDisturbanceYear]{prepInputsDisturbanceYear()}}
-(1 fire, 2 harvest). Only needed with \code{keepOlderTypes}.}
+(1 fire, 2 harvest); other values are an error. Only needed with \code{keepOlderTypes} where some cell has a
+\code{lastYear}.}
 
 \item{origin}{inventory stand origin year of each cell (\code{NA} where the inventory has none).}
 
@@ -31,15 +32,16 @@ none.}
 \item{fallbackOrigin}{origin year from a second source, used where \code{origin} is \code{NA} or after \code{year} and there was
 no disturbance.}
 
-\item{keepOlderTypes}{disturbance types after which an older inventory stand is kept (see above); \code{character(0)}
-never keeps it.}
+\item{keepOlderTypes}{disturbance types after which the inventory's stand is kept, older or regrown (see above);
+\code{character(0)} never keeps it.}
 
 \item{olderBy}{years by which the inventory's origin must precede the disturbance for the stand to be kept.}
 }
 \value{
 A \code{data.table} with one row per cell: \code{age} (integer years, \code{NA} where unknown) and \code{source}, where the
-age came from: \code{"disturbance"}, \code{"inventoryAfterDisturbance"} (the older stand was kept), \code{"inventory"},
-\code{"fallback"}, or \code{NA}.
+age came from: \code{"disturbance"}, \code{"inventoryAfterDisturbance"} (the older stand was kept), \code{"inventoryRegrowth"}
+(the stand regrown after the disturbance, dated by the inventory), \code{"inventory"}, \code{"fallback"}, or \code{NA}.
+Years are rounded to whole years first.
 }
 \description{
 Stand age in \code{year} for each cell, from the year and type of its last stand-replacing disturbance (e.g. from
@@ -54,7 +56,10 @@ For each cell:
 \item with a disturbance at or before \code{year}: \code{year} minus the disturbance year, except where the inventory
 photographed the stand after the disturbance (\code{photoYear > lastYear}) and dates its origin more than \code{olderBy}
 years before it (\code{origin < lastYear - olderBy}), and the disturbance type is in \code{keepOlderTypes}. There the stand
-is taken to have survived it (e.g. a patch left uncut inside a cutblock), and the inventory's age is kept;
+is taken to have survived it (e.g. a patch left uncut inside a cutblock), and the inventory's age is kept.
+Where, for these types, the inventory photographed the stand after the disturbance and dates its origin after
+the disturbance, at or before the photo (\verb{lastYear < origin <= photoYear}, and \code{origin <= year}), the stand is
+taken to have regrown after it, and the inventory's age is used, which keeps the delay before regrowth;
 \item without one: \code{year} minus the inventory's origin, else minus \code{fallbackOrigin}. An origin after \code{year} is not
 used (the stand was replaced after \code{year} by a disturbance not in the record, so its age in \code{year} is unknown):
 the next source is tried, and the age is \code{NA} if none is left.

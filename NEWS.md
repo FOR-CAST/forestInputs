@@ -3,8 +3,9 @@
 * New `standAgeFromEvents()`: stand age in a year from each cell's last stand-replacing disturbance and a
   forest inventory's stand origin year, with a second source (e.g. SCANFI) where the inventory has none. Where
   the inventory photographed the stand after a harvest and dates it more than `olderBy` (5) years older, the
-  inventory's age is kept (`keepOlderTypes`). Works on vectors, one value per cell, so callers can read rasters in
-  blocks. Needs no new packages.
+  inventory's age is kept (`keepOlderTypes`); where it dates a stand regrown after the harvest (origin between the
+  harvest and the photo), the inventory's age is used, keeping the regeneration delay. Unknown disturbance types are an
+  error. Works on vectors, one value per cell, so callers can read rasters in blocks. Needs no new packages.
 * `prepInputsFireYear()` reads a fire year stored as text as the year. It gave factor codes 1, 2, ...,
   so the map was entirely `NA` (#4).
 * `prepInputsDisturbanceYear(polygon = )` no longer partially matches `polygonAgreement`, because

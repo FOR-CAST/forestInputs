@@ -63,3 +63,33 @@ test_that("standAgeFromEvents() checks its inputs", {
   expect_error(standAgeFromEvents(2020, lastYear = 2000), "needs lastType")
   expect_equal(standAgeFromEvents(2020, lastYear = 2000, keepOlderTypes = character(0))$age, 20L)
 })
+
+test_that("standAgeFromEvents() dates a stand regrown after a harvest from the inventory", {
+  ## harvest 2000, photo 2010: origin 2003 (regrown); origin after the photo; same after a fire
+  out <- standAgeFromEvents(2020, lastYear = c(2000, 2000, 2000), lastType = c("harvest", "harvest", "fire"),
+                            origin = c(2003, 2012, 2003), photoYear = c(2010, 2010, 2010))
+  expect_equal(out$age, c(17L, 20L, 20L))
+  expect_equal(out$source, c("inventoryRegrowth", "disturbance", "disturbance"))
+  ## origin after the year asked for is not used
+  late <- standAgeFromEvents(2004, lastYear = 2000, lastType = "harvest", origin = 2006, photoYear = 2010)
+  expect_equal(late$age, 4L)
+})
+
+test_that("standAgeFromEvents() rejects unknown disturbance types", {
+  expect_error(standAgeFromEvents(2020, 2000, lastType = 3L, origin = 1900, photoYear = 2010,
+                                  keepOlderTypes = 3L), "unknown")
+  expect_error(standAgeFromEvents(2020, 2000, lastType = 3L, origin = 1900, photoYear = 2010), "unknown lastType")
+  expect_error(standAgeFromEvents(2020, 2000, lastType = "insect"), "unknown lastType")
+  expect_error(standAgeFromEvents(2020, 2000, lastType = "harvest", keepOlderTypes = NA), "must not be NA")
+  expect_equal(standAgeFromEvents(2020, c(2000, NA), lastType = c(2L, NA))$age, c(20L, NA))
+})
+
+test_that("standAgeFromEvents() rounds years", {
+  out <- standAgeFromEvents(2020, lastYear = NA, origin = 1899.9, keepOlderTypes = character(0))
+  expect_equal(out$age, 120L)
+})
+
+test_that("standAgeFromEvents() needs lastType only where a cell was disturbed", {
+  out <- standAgeFromEvents(2020, lastYear = c(NA, NA), origin = c(1950, NA), fallbackOrigin = c(NA, 1980))
+  expect_equal(out$age, c(70L, 40L))
+})

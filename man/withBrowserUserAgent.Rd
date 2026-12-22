@@ -2,23 +2,24 @@
 % Please edit documentation in R/userAgent.R
 \name{withBrowserUserAgent}
 \alias{withBrowserUserAgent}
-\title{Evaluate an expression with a browser user agent}
+\title{Evaluate an expression}
 \usage{
 withBrowserUserAgent(expr)
 }
 \arguments{
-\item{expr}{the code to run, e.g. a \code{\link[reproducible:prepInputs]{reproducible::prepInputs()}} call.}
+\item{expr}{the code to run.}
 }
 \value{
-the value of \code{expr}. During \code{expr}, \code{options(reproducible.useragent)} is a browser user
-agent, unless it was already set to something other than reproducible's default.
+the value of \code{expr}.
 }
 \description{
-NRCan's download host, \code{download-telecharger.services.geo.ca}, refuses a \code{.tif} or \code{.zip} request
-(HTTP 403) unless it carries a full browser user agent, which reproducible's default does not.
-The readers here use this for their NRCan downloads. LandR uses it for the kNN layers it
-downloads itself.
+forestInputs used this to send a browser's user agent to NRCan's
+\code{download-telecharger.services.geo.ca} host, which refuses a \code{.tif} or \code{.zip} request without one.
+That misstated the client to the server. The inputs table (\code{\link[=inputsTable]{inputsTable()}}) now reads NRCan's
+files from \code{ftp.maps.canada.ca}, which answers any client, so this only evaluates \code{expr}; it is kept
+so that code calling it keeps working. Downloads use \code{options(reproducible.useragent)}, as
+everywhere else.
 }
 \examples{
-withBrowserUserAgent(getOption("reproducible.useragent"))
+withBrowserUserAgent(1 + 1)
 }

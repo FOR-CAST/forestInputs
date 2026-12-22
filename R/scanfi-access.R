@@ -144,9 +144,13 @@
 
 .scanfiV3AccessMessage <- function(e, what, dataYear = NULL, offline = FALSE) {
   qualifier <- paste(c("V3", dataYear), collapse = " ")
-  host <- "download-telecharger.services.geo.ca"
-  folderWay <- paste0("download the year's file from ", .scanfiV3FolderURL(),
-                      " (the server refuses a request without a browser user agent)")
+  host <- sub("^[a-z]+://([^/]+)/.*$", "\\1", .scanfiV3FolderURL())
+  folderWay <- paste0("download the year's file from ", .scanfiV3FolderURL(), "/")
+  ## NRCan's other host refuses any client but a browser, so it is only offered for a download by hand
+  mirror <- inputsTable("scanfi_lcc_v3")$mirror
+  browserWay <- if (length(mirror) == 1L && !is.na(mirror) && nzchar(mirror)) {
+    paste0("or download it with a web browser from NRCan's other host, ", dirname(mirror), "/")
+  }
 
   if (offline) {
     reason <- paste0(
@@ -160,11 +164,9 @@
     reason <- paste0(
       ".\n\n",
       "SCANFI v3 is read from NRCan's server (", host, ") as one large\n",
-      "Cloud-Optimized GeoTIFF per year; the server can be slow or unreachable under load.\n",
-      "It answers 403 to a request without a browser user agent: forestInputs sends one unless\n",
-      "options(reproducible.useragent) is set to something else."
+      "Cloud-Optimized GeoTIFF per year; the server can be slow or unreachable under load."
     )
-    ways <- c("retry later", paste0("or ", folderWay, " instead"))
+    ways <- c("retry later", paste0("or ", folderWay, " instead"), browserWay)
   }
 
   paste0(

@@ -1,5 +1,5 @@
 test_that("the default URLs read from the inputs table are those the functions used before", {
-  nrcan <- "https://download-telecharger.services.geo.ca/pub/nrcan_rncan/Forests_Foret"
+  nrcan <- "https://ftp.maps.canada.ca/pub/nrcan_rncan/Forests_Foret"
   f <- formals(prepInputsDisturbanceYear)
   expect_identical(eval(f$nfdbURL), "https://cwfis.cfs.nrcan.gc.ca/downloads/nfdb/fire_poly/current_version/NFDB_poly.zip")
   expect_identical(eval(f$nbacURL), "https://cwfis.cfs.nrcan.gc.ca/downloads/nbac/NBAC_1972to2025_20260513_shp.zip")
@@ -41,24 +41,22 @@ test_that("an unknown name or year is an error, not a silent NULL", {
                                      destinationPath = tempdir(), fireURL = NA), "available for 1985")
 })
 
-test_that("no input comes from NRCan's old FTP host, which stopped answering in 2026-12", {
+test_that("every NRCan file is read from the host that answers any client, with the browser-only host as its mirror", {
   tab <- inputsTable()
-  expect_false(any(grepl("ftp.maps.canada.ca", c(tab$url, tab$mirror, tab$path), fixed = TRUE)))
-  ## every NRCan file is on the host that needs a browser user agent
   nrcan <- tab[grepl("nrcan_rncan/", tab$url, fixed = TRUE)]
   expect_gt(nrow(nrcan), 0L)
-  expect_true(all(startsWith(nrcan$url, "https://download-telecharger.services.geo.ca/pub/nrcan_rncan/")))
-  ## and no R file or help page names the old host either
-  files <- c(list.files(testthat::test_path("..", "..", "R"), full.names = TRUE),
-             list.files(testthat::test_path("..", "..", "man"), full.names = TRUE))
-  skip_if(length(files) == 0L, "source files are not installed")
-  expect_false(any(vapply(files, function(f) any(grepl("ftp.maps.canada.ca", readLines(f, warn = FALSE), fixed = TRUE)),
-                          logical(1))))
+  expect_true(all(startsWith(nrcan$url, "https://ftp.maps.canada.ca/pub/nrcan_rncan/")))
+  expect_true(all(startsWith(nrcan$mirror, "https://download-telecharger.services.geo.ca/pub/nrcan_rncan/")))
+  expect_identical(nrcan$mirror,
+                   sub("https://ftp.maps.canada.ca/", "https://download-telecharger.services.geo.ca/", nrcan$url,
+                       fixed = TRUE))
+  ## no input is read from the host that refuses all but a browser
+  expect_false(any(grepl("download-telecharger", c(tab$url, tab$path), fixed = TRUE)))
 })
 
 test_that("the sources moved from LandR are in the table, one row per year", {
   expect_identical(inputsUrl("scanfi_lcc_v3"),
-                   paste0("https://download-telecharger.services.geo.ca/pub/nrcan_rncan/Forests_Foret/SCANFI/v3/",
+                   paste0("https://ftp.maps.canada.ca/pub/nrcan_rncan/Forests_Foret/SCANFI/v3/",
                           "cog_SCANFI_landcover_%d_v3_20260528.tif"))
   expect_identical(inputsTable("canada_lcc")$year, c("2005", "2010", "2015"))
   expect_identical(inputsUrl("canada_lcc", "archive", year = 2010), "CanadaLandcover2010.zip")

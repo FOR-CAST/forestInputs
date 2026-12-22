@@ -4,7 +4,11 @@
 #' functions here read by default, with where each comes from. The columns follow the inputs
 #' table of hsaCEtool (`name`, `title`, `theme`, `url`, `path`, `target_file`, `archive`,
 #' `access`, `provider`, `terms`, `notes`), plus `year` (the year or years a row covers) and
-#' `mirror` (a public copy of `url`; the SCANFI readers use it through [scanfiUrlRemap()]). A `%d` in `url` and
+#' `mirror` (another copy of `url`: for the SCANFI v2 rows a public copy, which the SCANFI readers
+#' use through [scanfiUrlRemap()]; for the NRCan rows the same file on NRCan's other host,
+#' `download-telecharger.services.geo.ca`, for downloading by hand with a web browser: it answers 403
+#' to a `.tif` or `.zip` request without a browser's user agent, and forestInputs never reads it).
+#' A `%d` in `url` and
 #' `target_file` stands for the year, for inputs with one file per year.
 #'
 #' `access` is `public` when anyone can download `url`, and `restricted` when `url` needs

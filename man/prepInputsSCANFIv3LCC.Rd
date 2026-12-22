@@ -15,7 +15,7 @@ prepInputsSCANFIv3LCC(year = 2020, ...)
 a \code{SpatRaster} of Canada LCC codes.
 }
 \description{
-Downloads (with a browser user agent, see \code{\link[=withBrowserUserAgent]{withBrowserUserAgent()}}) and reads one year of
+Downloads and reads one year of
 SCANFI v3 land cover with \code{\link[reproducible:prepInputs]{reproducible::prepInputs()}}, then recodes it with
 \link{scanfiV3ToCanadaLCC}. A failure to download is explained, with ways to fix it.
 The source is the inputs table's \code{scanfi_lcc_v3} row.

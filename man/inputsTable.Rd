@@ -17,7 +17,11 @@ One row per input: the fire polygons, Landsat disturbance maps and stand age map
 functions here read by default, with where each comes from. The columns follow the inputs
 table of hsaCEtool (\code{name}, \code{title}, \code{theme}, \code{url}, \code{path}, \code{target_file}, \code{archive},
 \code{access}, \code{provider}, \code{terms}, \code{notes}), plus \code{year} (the year or years a row covers) and
-\code{mirror} (a public copy of \code{url}; the SCANFI readers use it through \code{\link[=scanfiUrlRemap]{scanfiUrlRemap()}}). A \verb{\%d} in \code{url} and
+\code{mirror} (another copy of \code{url}: for the SCANFI v2 rows a public copy, which the SCANFI readers
+use through \code{\link[=scanfiUrlRemap]{scanfiUrlRemap()}}; for the NRCan rows the same file on NRCan's other host,
+\code{download-telecharger.services.geo.ca}, for downloading by hand with a web browser: it answers 403
+to a \code{.tif} or \code{.zip} request without a browser's user agent, and forestInputs never reads it).
+A \verb{\%d} in \code{url} and
 \code{target_file} stands for the year, for inputs with one file per year.
 }
 \details{

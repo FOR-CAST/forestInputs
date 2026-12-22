@@ -39,8 +39,8 @@ e.g. \code{c("INTERLEAVE=BAND", "TILED=YES")}; \code{NUM_THREADS=1} is added unl
 }
 \description{
 A wrapper around \code{prepInputs} for the Canadian Land Cover Classification product(s).
-The sources are the inputs table's \code{canada_lcc} rows (\code{\link[=inputsTable]{inputsTable()}}); NRCan's download host
-needs a browser user agent, which this sends (see \code{\link[=withBrowserUserAgent]{withBrowserUserAgent()}}).
+The sources are the inputs table's \code{canada_lcc} rows (\code{\link[=inputsTable]{inputsTable()}}); the 2010 and 2015 files
+are on NRCan's \code{ftp.maps.canada.ca} host.
 }
 \note{
 As of May 2021, NRCAN no longer provides/hosts the LCC2005 data.

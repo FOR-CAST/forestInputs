@@ -14,7 +14,7 @@ the \code{href} of every link on the page (file names are relative to \code{url}
 breadcrumb links start with \code{/}), or \code{NULL} if the page cannot be read.
 }
 \description{
-Reads a folder's listing page (as NRCan's download host serves for the kNN layers) with a
-browser user agent (see \code{\link[=withBrowserUserAgent]{withBrowserUserAgent()}}) and returns the links on it. Also tells
-whether the folder can be reached at all.
+Reads a folder's listing page (as NRCan's hosts serve for the kNN layers), with
+\code{options(reproducible.useragent)} as the user agent (R's own when that is unset), and returns the
+links on it. Also tells whether the folder can be reached at all.
 }

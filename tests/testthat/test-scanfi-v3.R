@@ -28,14 +28,14 @@ test_that("scanfiV3Years are the years of the inputs table's row, and .scanfiV3U
   expect_identical(scanfiV3Years, yrs[1]:yrs[2])
   expect_identical(
     forestInputs:::.scanfiV3Url(2020),
-    paste0("https://download-telecharger.services.geo.ca/pub/nrcan_rncan/Forests_Foret/",
+    paste0("https://ftp.maps.canada.ca/pub/nrcan_rncan/Forests_Foret/",
            "SCANFI/v3/cog_SCANFI_landcover_2020_v3_20260528.tif")
   )
   expect_error(forestInputs:::.scanfiV3Url(1900), "does not exist")
   expect_error(prepInputsSCANFIv3LCC(year = 1900), "does not exist")
 })
 
-test_that("prepInputsSCANFIv3LCC() reads the year's file with a browser user agent and recodes it", {
+test_that("prepInputsSCANFIv3LCC() reads the year's file and recodes it", {
   v3 <- terra::rast(nrows = 2, ncols = 3, xmin = 0, xmax = 90, ymin = 0, ymax = 60,
                     crs = "EPSG:3979", vals = c(1L, 2L, 4L, 8L, 9L, 17L))
   got <- NULL
@@ -47,7 +47,7 @@ test_that("prepInputsSCANFIv3LCC() reads the year's file with a browser user age
   out <- prepInputsSCANFIv3LCC(year = 2020, cropTo = v3, destinationPath = tempdir())
   expect_identical(got$url, forestInputs:::.scanfiV3Url(2020))
   expect_identical(got$targetFile, "cog_SCANFI_landcover_2020_v3_20260528.tif")
-  expect_identical(got$ua, forestInputs:::.browserUserAgent)
+  expect_null(got$ua)
   expect_true(all(c("cropTo", "destinationPath") %in% names(got)))
   expect_identical(as.vector(terra::values(out, mat = FALSE)), c(20, 30, 60, 50, 220, 0))
 })
@@ -61,7 +61,7 @@ test_that(".isSCANFIv3AccessError() recognizes https access failures but not oth
   expect_false(forestInputs:::.isSCANFIv3AccessError(simpleError("non-numeric argument")))
 })
 
-test_that(".withSCANFIv3Access explains an access failure, names the new host and keeps the original error", {
+test_that(".withSCANFIv3Access explains an access failure, names both hosts and keeps the original error", {
   err <- tryCatch(
     forestInputs:::.withSCANFIv3Access(
       stop(simpleError("HTTP response code said 403")),
@@ -73,10 +73,10 @@ test_that(".withSCANFIv3Access explains an access failure, names the new host an
   flat <- gsub("[[:space:]]+", " ", err)
 
   expect_match(flat, "Could not download the SCANFI v3 land cover map (V3 2020)", fixed = TRUE)
-  expect_match(flat, "download-telecharger.services.geo.ca", fixed = TRUE)
-  expect_match(flat, "browser user agent", fixed = TRUE)
+  expect_match(flat, "download the year's file from https://ftp.maps.canada.ca/", fixed = TRUE)
+  expect_match(flat, "with a web browser from NRCan's other host, https://download-telecharger.services.geo.ca/",
+               fixed = TRUE)
   expect_match(flat, "HTTP response code said 403", fixed = TRUE)
-  expect_false(grepl("ftp.maps.canada.ca", flat, fixed = TRUE))
 })
 
 test_that(".withSCANFIv3Access says there is no connection when the server cannot be reached", {
@@ -85,8 +85,8 @@ test_that(".withSCANFIv3Access says there is no connection when the server canno
     error = function(e) gsub("[[:space:]]+", " ", conditionMessage(e))
   )
 
-  for (original in c("curl error: Could not resolve host: download-telecharger.services.geo.ca",
-                     "Failed to connect to download-telecharger.services.geo.ca port 443: Connection refused")) {
+  for (original in c("curl error: Could not resolve host: ftp.maps.canada.ca",
+                     "Failed to connect to ftp.maps.canada.ca port 443: Connection refused")) {
     flat <- msg(simpleError(original))
     expect_match(flat, "no internet connection", fixed = TRUE)
     expect_match(flat, "machine with internet", fixed = TRUE)
@@ -113,26 +113,28 @@ nrcanStatus <- function(url, userAgent) {
   curl::curl_fetch_memory(url, handle = h)$status_code
 }
 
-test_that("NRCan's host serves a SCANFI v3 year, the Canada land cover and the kNN layers with a browser user agent", {
+test_that("NRCan's host serves CanLaD, Pre-CanLaD, a SCANFI v3 year, the Canada land cover and the kNN layers to reproducible's user agent", {
   skip_on_cran()
   skip_if_not_installed("curl") # skip_if_offline() needs it
-  skip_if_offline("download-telecharger.services.geo.ca")
+  skip_if_offline("ftp.maps.canada.ca")
 
-  ua <- withBrowserUserAgent(getOption("reproducible.useragent"))
-  urls <- c(forestInputs:::.scanfiV3Url(1985), forestInputs:::.scanfiV3Url(2025),
+  ua <- reproducible::reproducibleOptions()[["reproducible.useragent"]]
+  urls <- c(sprintf(inputsUrl("canlad"), 1995), inputsUrl("precanlad_year"),
+            forestInputs:::.scanfiV3Url(1985), forestInputs:::.scanfiV3Url(2025),
             inputsUrl("canada_lcc", year = 2010),
-            inputsUrl("knn_biomass", year = 2011))
+            inputsUrl("knn_age", year = 2011), inputsUrl("knn_biomass", year = 2011))
   for (u in urls) {
     expect_true(nrcanStatus(u, ua) %in% c(200L, 206L), info = u)
   }
 })
 
-test_that("urlFileNames() lists a kNN folder with the browser user agent, and is NULL for a folder that is not there", {
+test_that("urlFileNames() lists a kNN folder, and is NULL for a folder that is not there", {
   skip_on_cran()
   skip_if_not_installed("curl") # skip_if_offline() needs it
-  skip_if_offline("download-telecharger.services.geo.ca")
+  skip_if_offline("ftp.maps.canada.ca")
+  withr::local_options(reproducible.useragent = reproducible::reproducibleOptions()[["reproducible.useragent"]])
 
   files <- urlFileNames(inputsUrl("knn_species", year = 2011))
   expect_true("NFI_MODIS250m_2011_kNN_Species_Pice_Mar_v1.tif" %in% files)
-  expect_null(urlFileNames("https://download-telecharger.services.geo.ca/pub/nrcan_rncan/no_such_folder/"))
+  expect_null(urlFileNames("https://ftp.maps.canada.ca/pub/nrcan_rncan/no_such_folder/"))
 })

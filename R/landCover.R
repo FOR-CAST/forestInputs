@@ -1,8 +1,8 @@
 #' Simple `prepInputs` for Canadian LCC data
 #'
 #' A wrapper around `prepInputs` for the Canadian Land Cover Classification product(s).
-#' The sources are the inputs table's `canada_lcc` rows ([inputsTable()]); NRCan's download host
-#' needs a browser user agent, which this sends (see [withBrowserUserAgent()]).
+#' The sources are the inputs table's `canada_lcc` rows ([inputsTable()]); the 2010 and 2015 files
+#' are on NRCan's `ftp.maps.canada.ca` host.
 #'
 #' @note As of May 2021, NRCAN no longer provides/hosts the LCC2005 data.
 #' A privately hosted version of the data is available to maintain backwards compatibility,
@@ -66,7 +66,7 @@ prepInputsLCC <- function(
     )
   )
 
-  out <- withBrowserUserAgent(do.call(prepInputs, fullArgs))
+  out <- do.call(prepInputs, fullArgs)
   out[] <- as.integer(as.vector(terra::values(out)))
   out
 }

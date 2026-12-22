@@ -7,9 +7,9 @@
 ## (prepInputs() reads only the study-area window of a COG), and this file
 ## holds its URL and the crosswalk to Canada LCC codes. The URL is in inputs.csv (`scanfi_lcc_v3`).
 ##
-## The COGs come from NRCan's download host, download-telecharger.services.geo.ca, which
-## answers 403 unless the request carries a browser user agent (see withBrowserUserAgent()).
-## (Until 2026-12 LandR read them from NRCan's old FTP host, which no longer answers.)
+## The COGs come from NRCan's ftp.maps.canada.ca host, which answers any client. NRCan's other host,
+## download-telecharger.services.geo.ca (the row's `mirror`), answers 403 unless the request carries a
+## browser's user agent.
 ## ---------------------------------------------------------------------------
 
 #' The years SCANFI v3 publishes land cover for
@@ -77,7 +77,7 @@ scanfiV3ToCanadaLCC <- data.frame(
 
 #' Read one year of SCANFI v3 land cover, in Canada LCC class codes
 #'
-#' Downloads (with a browser user agent, see [withBrowserUserAgent()]) and reads one year of
+#' Downloads and reads one year of
 #' SCANFI v3 land cover with [reproducible::prepInputs()], then recodes it with
 #' [scanfiV3ToCanadaLCC]. A failure to download is explained, with ways to fix it.
 #' The source is the inputs table's `scanfi_lcc_v3` row.
@@ -91,7 +91,7 @@ scanfiV3ToCanadaLCC <- data.frame(
 prepInputsSCANFIv3LCC <- function(year = 2020, ...) {
   url <- .scanfiV3Url(year)
   .withSCANFIv3Access(
-    withBrowserUserAgent(prepInputs(url = url, targetFile = basename(url), ...)),
+    prepInputs(url = url, targetFile = basename(url), ...),
     what = "the SCANFI land cover map", dataYear = year
   ) |>
     .applySCANFIv3Crosswalk()

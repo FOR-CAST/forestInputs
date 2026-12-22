@@ -1,30 +1,24 @@
-## NRCan's download host (download-telecharger.services.geo.ca: CanLaD, Pre-CanLaD, SCANFI v3, Canada land cover, kNN)
-## answers 403 to a .tif or .zip request unless it carries a full browser user agent. reproducible's default user
-## agent is refused. Directory listings and text files are answered either way.
-.browserUserAgent <- "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+## NRCan serves CanLaD, Pre-CanLaD, SCANFI v3, the Canada land cover and the kNN layers from two hosts.
+## ftp.maps.canada.ca answers any client, with byte ranges; the inputs table reads from it.
+## download-telecharger.services.geo.ca answers 403 to a .tif or .zip request unless it carries a browser's user
+## agent (directory listings and text files are answered either way); its URLs are the rows' `mirror`.
 
-#' Evaluate an expression with a browser user agent
+#' Evaluate an expression
 #'
-#' NRCan's download host, `download-telecharger.services.geo.ca`, refuses a `.tif` or `.zip` request
-#' (HTTP 403) unless it carries a full browser user agent, which reproducible's default does not.
-#' The readers here use this for their NRCan downloads. LandR uses it for the kNN layers it
-#' downloads itself.
+#' forestInputs used this to send a browser's user agent to NRCan's
+#' `download-telecharger.services.geo.ca` host, which refuses a `.tif` or `.zip` request without one.
+#' That misstated the client to the server. The inputs table ([inputsTable()]) now reads NRCan's
+#' files from `ftp.maps.canada.ca`, which answers any client, so this only evaluates `expr`; it is kept
+#' so that code calling it keeps working. Downloads use `options(reproducible.useragent)`, as
+#' everywhere else.
 #'
-#' @param expr the code to run, e.g. a [reproducible::prepInputs()] call.
+#' @param expr the code to run.
 #'
-#' @return the value of `expr`. During `expr`, `options(reproducible.useragent)` is a browser user
-#'   agent, unless it was already set to something other than reproducible's default.
+#' @return the value of `expr`.
 #'
 #' @export
 #' @examples
-#' withBrowserUserAgent(getOption("reproducible.useragent"))
-## Evaluate `expr` with a browser user agent, unless the user set `options(reproducible.useragent)` to something other
-## than reproducible's default. (The default is written out: reproducibleOptions() prints in interactive sessions.)
+#' withBrowserUserAgent(1 + 1)
 withBrowserUserAgent <- function(expr) {
-  ua <- getOption("reproducible.useragent")
-  if (is.null(ua) || identical(ua, "https://github.com/PredictiveEcology/reproducible")) {
-    old <- options(reproducible.useragent = .browserUserAgent)
-    on.exit(options(old), add = TRUE)
-  }
   expr
 }

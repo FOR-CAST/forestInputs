@@ -2,7 +2,7 @@ test_that("the default URLs read from the inputs table are those the functions u
   nrcan <- "https://ftp.maps.canada.ca/pub/nrcan_rncan/Forests_Foret"
   f <- formals(prepInputsDisturbanceYear)
   expect_identical(eval(f$nfdbURL), "https://cwfis.cfs.nrcan.gc.ca/downloads/nfdb/fire_poly/current_version/NFDB_poly.zip")
-  expect_identical(eval(f$nbacURL), "https://cwfis.cfs.nrcan.gc.ca/downloads/nbac/NBAC_1972to2025_20260513_shp.zip")
+  expect_identical(eval(f$nbacURL), "https://cwfis.cfs.nrcan.gc.ca/downloads/nbac/NBAC_1972to2026_20261027.zip")
   expect_identical(eval(f$canladURL), paste0(nrcan, "/canlad_including_insect_defoliation/v1.1/TS_FinalFilter_20260508"))
   expect_identical(eval(f$canladFile), "canlad_annual_%d_v1_1_20260508.tif")
   expect_identical(eval(f$preCanladURL), paste0(nrcan, "/canada_disturbances_1965to1984/v2"))

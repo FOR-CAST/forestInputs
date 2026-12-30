@@ -1,5 +1,6 @@
 # forestInputs (development version)
 
+* `prepInputsDisturbanceYear()` reads NBAC's 20261027 release by default (`inputsUrl("nbac")`, `NBAC_1972to2026_20261027.zip`, 1972-2026): NRCan moved the 20260513 release the package named to <https://cwfis.cfs.nrcan.gc.ca/downloads/nbac/archive/>, so its old address answers 404. To reproduce results from that release, pass `nbacURL = "https://cwfis.cfs.nrcan.gc.ca/downloads/nbac/archive/NBAC_1972to2025_20260513_shp.zip"`. Of NBAC's columns, `YEAR` and `PRESCRIBED` are read, and the new release keeps both.
 * SCANFI v3 land cover, the Canada land cover (2005, 2010, 2015) and the kNN species and biomass layers moved here from
   LandR, with their sources in `inputsTable()` (`scanfi_lcc_v3`, `canada_lcc`, `knn_species`, `knn_biomass`).
   New `prepInputsSCANFIv3LCC()`, `scanfiV3ToCanadaLCC`, `scanfiV3Years`, `prepInputsLCC()` and `urlFileNames()`
